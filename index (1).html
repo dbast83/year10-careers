@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Year 10 Careers — Career Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1F3864;
+    --navy-soft:#2C4A7C;
+    --teal:#0E7C7B;
+    --teal-soft:#E4F2F1;
+    --amber:#E8A33D;
+    --bg:#FAF9F6;
+    --paper:#FFFFFF;
+    --ink:#22303C;
+    --ink-soft:#5B6B76;
+    --border:#E3E1D8;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',sans-serif;
+    color:var(--navy);
+    margin:0;
+  }
+  a{color:var(--teal);}
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+
+  /* ---------- Layout shell ---------- */
+  #app{display:flex;min-height:100vh;}
+  #sidebar{
+    width:290px;flex:none;background:var(--navy);color:#EAF0FA;
+    padding:22px 16px 24px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  #sidebar .brand{padding:4px 6px 18px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:14px;}
+  #sidebar .brand .stamp-icon{font-size:26px;line-height:1;}
+  #sidebar .brand h1{color:#fff;font-size:19px;margin-top:6px;}
+  #sidebar .brand p{margin:4px 0 0;font-size:12.5px;color:#B9C7E0;}
+
+  .student-box{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:var(--radius);padding:10px 12px;margin-bottom:16px;font-size:13px;
+  }
+  .student-box .name{font-weight:700;color:#fff;}
+  .student-box button{
+    background:none;border:none;color:var(--amber);font-size:12px;padding:0;margin-top:4px;
+    text-decoration:underline;
+  }
+
+  .theme-label{
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8FA6CC;
+    margin:18px 6px 6px;font-weight:700;
+  }
+  nav.lesson-list{list-style:none;margin:0;padding:0;}
+  nav.lesson-list li{margin-bottom:3px;}
+  .nav-link{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    background:none;border:none;color:#DCE6F5;padding:9px 8px;border-radius:8px;font-size:13.5px;
+  }
+  .nav-link:hover{background:rgba(255,255,255,.08);}
+  .nav-link.active{background:var(--teal);color:#fff;font-weight:600;}
+  .stamp{
+    width:22px;height:22px;border-radius:50%;flex:none;border:1.5px solid #8FA6CC;
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:#8FA6CC;
+  }
+  .nav-link.active .stamp{border-color:#fff;color:#fff;}
+  .stamp.done{background:var(--amber);border-color:var(--amber);color:#3a2600;}
+
+  .nav-link.home{margin-bottom:6px;}
+
+  #main{flex:1;min-width:0;padding:36px 44px 80px;max-width:900px;}
+
+  /* ---------- Home ---------- */
+  .hero{
+    background:linear-gradient(135deg,var(--navy),var(--navy-soft));color:#fff;
+    border-radius:16px;padding:34px 32px;margin-bottom:28px;position:relative;overflow:hidden;
+  }
+  .hero h2{color:#fff;font-size:28px;}
+  .hero p{color:#D6E1F2;max-width:52ch;margin-top:10px;font-size:14.5px;}
+  .progress-strip{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap;}
+  .progress-dot{
+    width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#D6E1F2;
+    border:1.5px solid rgba(255,255,255,.35);
+  }
+  .progress-dot.done{background:var(--amber);color:#3a2600;border-color:var(--amber);}
+
+  .theme-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:6px;}
+  .theme-card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+  .theme-card .eyebrow{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:700;}
+  .theme-card h3{font-size:16px;margin-top:6px;}
+  .theme-card p{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+
+  /* ---------- Lesson page ---------- */
+  .eyebrow-row{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:6px;}
+  .lesson-title{font-size:27px;margin-bottom:4px;}
+  .lesson-meta{color:var(--ink-soft);font-size:13px;margin-bottom:22px;}
+
+  .card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;}
+  .card h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy);margin-bottom:10px;}
+
+  .video-wrap{position:relative;padding-top:56.25%;border-radius:8px;overflow:hidden;background:#000;}
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .no-video{
+    background:var(--teal-soft);border:1px dashed var(--teal);border-radius:8px;padding:16px;font-size:13.5px;color:var(--navy);
+  }
+  .discuss{
+    margin-top:12px;padding:10px 14px;background:#FBF3E4;border-left:3px solid var(--amber);
+    border-radius:0 8px 8px 0;font-size:13.5px;font-style:italic;
+  }
+
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--navy);}
+  .field .hint{font-weight:400;color:var(--ink-soft);font-size:12.5px;display:block;margin-top:2px;}
+  .field textarea, .field input[type=text]{
+    width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;
+    font-family:inherit;font-size:14px;color:var(--ink);background:#FEFEFD;resize:vertical;
+  }
+  .field textarea{min-height:74px;}
+  .field textarea:focus, .field input:focus{border-color:var(--teal);}
+
+  .save-bar{
+    position:sticky;bottom:0;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    box-shadow:0 -6px 18px rgba(0,0,0,.05);
+  }
+  .btn{
+    background:var(--teal);color:#fff;border:none;padding:11px 20px;border-radius:8px;font-weight:600;font-size:14px;
+  }
+  .btn:hover{background:#0a6564;}
+  .btn.secondary{background:none;color:var(--teal);border:1px solid var(--teal);}
+  .btn.secondary:hover{background:var(--teal-soft);}
+  .status-msg{font-size:13px;color:var(--ink-soft);}
+  .status-msg.ok{color:var(--teal);font-weight:600;}
+  .status-msg.err{color:#B3421E;font-weight:600;}
+
+  .links-row{font-size:13px;margin-top:8px;}
+  .links-row a{margin-right:14px;}
+
+  /* ---------- Modal (student login) ---------- */
+  #gate{
+    position:fixed;inset:0;background:rgba(15,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;
+  }
+  #gate .box{background:var(--paper);border-radius:14px;padding:30px 30px 26px;max-width:380px;width:90%;}
+  #gate h2{font-size:20px;margin-bottom:6px;}
+  #gate p{font-size:13.5px;color:var(--ink-soft);margin-bottom:16px;}
+  #gate label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--navy);}
+  #gate input{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px;font-family:inherit;}
+  #gate .btn{width:100%;padding:12px;}
+
+  footer.note{margin-top:30px;font-size:12px;color:var(--ink-soft);}
+
+  @media (max-width:760px){
+    #app{flex-direction:column;}
+    #sidebar{position:relative;height:auto;width:100%;}
+    #main{padding:26px 18px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <span style="font-size:26px;">🧭</span>
+    <h2>Welcome to your Career Passport</h2>
+    <p>Enter your name and class so your work saves under your name. You only need to do this once per device.</p>
+    <label for="gateName">Your name</label>
+    <input type="text" id="gateName" placeholder="e.g. Priya Singh" />
+    <label for="gateClass">Class</label>
+    <input type="text" id="gateClass" placeholder="e.g. 10C" />
+    <button class="btn" id="gateStart">Start</button>
+  </div>
+</div>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="stamp-icon">🧭</div>
+      <h1>Career Passport</h1>
+      <p>Year 10 Careers — 10 lessons</p>
+    </div>
+    <div class="student-box">
+      Signed in as <span class="name" id="studentDisplay">—</span>
+      <br><button id="changeStudent">Not you? Change name</button>
+    </div>
+    <button class="nav-link home" data-target="home">🏠&nbsp; Home &amp; progress</button>
+    <div id="navSections"></div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — paste your Google Apps Script Web App URL below
+   (see SETUP_INSTRUCTIONS.md). Leave as-is to run in
+   "answers save on this device only" preview mode.
+   ========================================================= */
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzc-VzymjnKtRzfCf_NrPty5xWXHDSjz3v_8GAWp7oT8lsE8de6omoahkft7aCPVQ9FRA/exec";
+
+/* =========================================================
+   LESSON DATA
+   ========================================================= */
+const LESSONS = [
+{
+  id:"L1", theme:"Career Exploration & Pathways", num:1,
+  title:"Mapping My Career Fit", duration:"60 minutes",
+  videoId:"NINDEZDqKs4", videoTitle:"The 6 main career paths after high school",
+  discuss:"Which of these pathways sounds most like the life you picture for yourself right now — and why?",
+  task:"Log in to myfuture.edu.au with your school email and complete My Career Profile. Record your results, then research three suggested occupations.",
+  links:[["myfuture.edu.au","https://myfuture.edu.au"]],
+  fields:[
+    {id:"profile", label:"My Career Profile results", hint:"Summarise your interests, skills, values, education/training, work conditions, career knowledge and dream job.", type:"textarea"},
+    {id:"occupations", label:"My three suggested occupations", type:"text"},
+    {id:"occ1", label:"Occupation 1 — research notes", hint:"What do they do, skill level, subjects to study, courses in NSW, pay, hours, job openings, growth outlook, would you do it?", type:"textarea"},
+    {id:"occ2", label:"Occupation 2 — research notes", type:"textarea"},
+    {id:"occ3", label:"Occupation 3 — research notes", type:"textarea"},
+    {id:"reflect", label:"Which occupation appeals to you most right now, and why?", type:"textarea"},
+  ]
+},
+{
+  id:"L2", theme:"Career Exploration & Pathways", num:2,
+  title:"Job Spotlight — Deep-Dive Research", duration:"60–90 minutes",
+  videoId:null, videoTitle:"Search YouTube for: \"Day in the life of a [your chosen career]\"",
+  discuss:"What surprised you about what this job actually involves day-to-day, compared to what you imagined?",
+  task:"Research one occupation in depth using SEEK, myfuture and JobJump. Design an infographic in Canva to teach someone else about this job.",
+  links:[["SEEK","https://www.seek.com.au"],["JobJump","https://www.jobjump.com.au"],["myfuture","https://myfuture.edu.au"],["Canva","https://www.canva.com"]],
+  fields:[
+    {id:"jobtitle", label:"Job title", type:"text"},
+    {id:"pay_tasks", label:"Weekly/yearly pay, main tasks, purpose/social value", type:"textarea"},
+    {id:"quals", label:"Qualifications required + courses available in Sydney", type:"textarea"},
+    {id:"prospects", label:"Job prospects + number of jobs currently on SEEK", type:"textarea"},
+    {id:"other", label:"Promotion pathway, uniform, AI impact, safety/legal aspects, personality traits", type:"textarea"},
+    {id:"localads", label:"List 5 jobs in this career currently advertised locally", type:"textarea"},
+    {id:"infographic", label:"Link to your Canva infographic", type:"text"},
+  ]
+},
+{
+  id:"L3", theme:"Career Exploration & Pathways", num:3,
+  title:"Will AI Take My Job?", duration:"60 minutes",
+  videoId:"tOc1oCQc2j8", videoTitle:"Will AI Take Our Jobs? — BTN High",
+  discuss:"Electrician, Graphic Designer, Software Engineer — which of these can 'sleep easy' tonight, and which needs to start upskilling? Why?",
+  task:"Research the AI exposure/risk score for your chosen occupation using willrobotstakemyjob.com.",
+  links:[["willrobotstakemyjob.com","https://willrobotstakemyjob.com"]],
+  fields:[
+    {id:"jobtitle", label:"Job title", type:"text"},
+    {id:"purpose", label:"Core human purpose of this job", type:"textarea"},
+    {id:"routine", label:"3 routine, repetitive tasks this worker does every week", type:"textarea"},
+    {id:"score", label:"AI Exposure/Risk Score (out of 10 or %)", type:"text"},
+    {id:"faster", label:"Could AI do those routine tasks faster? Explain.", type:"textarea"},
+    {id:"cannot", label:"2 things this worker does that AI cannot do", type:"textarea"},
+    {id:"replaced", label:"Will this job be replaced by AI? Explain why or why not.", type:"textarea"},
+    {id:"pattern", label:"Lowest and highest AI-risk occupations you found, and the pattern you noticed", type:"textarea"},
+    {id:"worry", label:"Has your worry rating from the start of the lesson changed? Why?", type:"textarea"},
+  ]
+},
+{
+  id:"L4", theme:"Resume & Job Applications", num:4,
+  title:"Finding & Decoding Job Advertisements", duration:"60 minutes",
+  videoId:null, videoTitle:"Search YouTube for: \"how to search for a job online\" or \"SEEK app tutorial\"",
+  discuss:"Where have you already seen jobs advertised — apps, shopfronts, social media, word of mouth? Which do you trust most?",
+  task:"Search SEEK, Indeed or JobJump for three real jobs suited to your age, then deep-analyse one ad for stated and unstated selection criteria.",
+  links:[["SEEK","https://www.seek.com.au"],["Indeed","https://au.indeed.com"],["JobJump","https://www.jobjump.com.au"]],
+  fields:[
+    {id:"compare", label:"Compare 3 real job ads", hint:"Title, employer, pay/award, hours, tasks, skills/criteria, how to apply — for each.", type:"textarea"},
+    {id:"who", label:"What type of person is the employer looking for? Quote/paraphrase two clues.", type:"textarea"},
+    {id:"stated", label:"Skills/attributes clearly stated in the ad", type:"textarea"},
+    {id:"implied", label:"Skills/attributes you think are assumed or implied but not directly written", type:"textarea"},
+    {id:"match", label:"How do your current skills and experiences match what this employer wants?", type:"textarea"},
+    {id:"question", label:"One question you would want to ask this employer before applying", type:"text"},
+  ]
+},
+{
+  id:"L5", theme:"Resume & Job Applications", num:5,
+  title:"Building My Resume", duration:"60–90 minutes",
+  videoId:"kNOVZmHh0gs", videoTitle:"How to create your FIRST RESUME in high school 2024 Australia — Bgrace",
+  discuss:"What's one tip from the video you will actually use in your own resume today?",
+  task:"Plan and type a one-page resume for the job ad you chose in Lesson 4, using Google Docs, Word or Canva.",
+  links:[["Canva resume templates","https://www.canva.com/resumes/templates/"],["myfuture","https://myfuture.edu.au"]],
+  fields:[
+    {id:"contact", label:"Contact details", type:"text"},
+    {id:"objective", label:"Career objective (2–3 sentences)", type:"textarea"},
+    {id:"skills", label:"Key skills + evidence (list 5–6, with a real example for each)", type:"textarea"},
+    {id:"education", label:"Education", type:"textarea"},
+    {id:"experience", label:"Work / volunteer / community experience", type:"textarea"},
+    {id:"referees", label:"Referees (2, with permission asked)", type:"textarea"},
+    {id:"checklist", label:"Proofreading checklist notes", hint:"Anything you fixed after proofreading / peer-checking?", type:"textarea"},
+  ]
+},
+{
+  id:"L6", theme:"Resume & Job Applications", num:6,
+  title:"Writing a Winning Cover Letter", duration:"60 minutes",
+  videoId:null, videoTitle:"Search YouTube for: \"how to write a cover letter for your first job Australia\"",
+  discuss:"A resume lists facts about you — what does a cover letter do that a resume can't?",
+  task:"Identify the selection criteria in your chosen job ad and draft a one-page cover letter.",
+  links:[],
+  fields:[
+    {id:"criteria", label:"Selection criteria breakdown", hint:"What the employer wants → my matching skill/experience.", type:"textarea"},
+    {id:"opening", label:"Opening — what job, and where did you see it advertised?", type:"textarea"},
+    {id:"why", label:"Why are you interested in this job/company specifically?", type:"textarea"},
+    {id:"fit", label:"Skills and experience that make you able to do the job", type:"textarea"},
+    {id:"team", label:"How will you fit into the team?", type:"textarea"},
+    {id:"standout", label:"Extra skills, interests or qualifications that make you stand out", type:"textarea"},
+    {id:"availability", label:"Your availability", type:"text"},
+  ]
+},
+{
+  id:"L7", theme:"Workplace Skills & Employability", num:7,
+  title:"Know Your Rights — Pay & Conditions", duration:"60 minutes",
+  videoId:"3PXs97ioFDg", videoTitle:"Woolworths underpaid workers $300m | Nine News Australia",
+  discuss:"How did a company as big as Woolworths get this wrong? Why does knowing your rights matter for future you?",
+  task:"Use the Fair Work Pay and Conditions Tool (PACT) to investigate real pay rates for common student jobs.",
+  links:[["Fair Work Pay Calculator","https://calculate.fairwork.gov.au/"],["Notice of Termination fact sheet","https://www.fairwork.gov.au/how-we-will-help/templates-and-guides/fact-sheets/minimum-workplace-entitlements/notice-of-termination-and-redundancy-pay"]],
+  fields:[
+    {id:"terms", label:"Key terms", hint:"Industrial Award / Fair Work Ombudsman / difference between Part-Time and Casual employment.", type:"textarea"},
+    {id:"s1", label:"Scenario 1 — 16yo fast food casual: base hourly rate & Sunday penalty rate", type:"text"},
+    {id:"s2", label:"Scenario 2 — 17yo retail part-time: base hourly rate & public holiday rate", type:"text"},
+    {id:"s3", label:"Scenario 3 — 1st year apprentice electrician: minimum base hourly rate", type:"text"},
+    {id:"why_diff", label:"Why might an apprentice's starting pay look different to a casual employee's rate?", type:"textarea"},
+    {id:"notice", label:"What is a 'Notice of Termination'? How many weeks' notice for less than 1 year employed?", type:"textarea"},
+    {id:"guess", label:"How close was your guess at the start of the lesson to the real minimum wage?", type:"textarea"},
+  ]
+},
+{
+  id:"L8", theme:"Workplace Skills & Employability", num:8,
+  title:"Apprenticeships & Traineeships", duration:"60 minutes",
+  videoId:null, videoTitle:"Search YouTube for: \"what is an apprenticeship in Australia\"",
+  discuss:"Do you know anyone who has done an apprenticeship or traineeship? What have you heard about it?",
+  task:"Research apprenticeships and traineeships using JobJump and the Australian Apprenticeships website, then research one specific option.",
+  links:[["Australian Apprenticeships","https://www.australianapprenticeships.gov.au"],["My Skills","https://www.myskills.gov.au"],["JobJump","https://www.jobjump.com.au"]],
+  fields:[
+    {id:"diff", label:"Difference between an apprenticeship and a traineeship, and typical length of each", type:"textarea"},
+    {id:"benefits", label:"3 benefits of an apprenticeship/traineeship instead of going straight into a job or university", type:"textarea"},
+    {id:"industries", label:"5 industries offering apprenticeships/traineeships + length of each", type:"textarea"},
+    {id:"specific", label:"Name of a specific apprenticeship/traineeship + industry", type:"text"},
+    {id:"qual", label:"Qualification received at the end (e.g. Certificate III)", type:"text"},
+    {id:"pay", label:"Expected first-year pay", type:"text"},
+    {id:"consider", label:"Would you consider this pathway after school? Explain why or why not.", type:"textarea"},
+  ]
+},
+{
+  id:"L9", theme:"Workplace Skills & Employability", num:9,
+  title:"Ace the Interview — the STAR Method", duration:"60 minutes",
+  videoId:null, videoTitle:"Search YouTube for: \"STAR method job interview example\"",
+  discuss:"Before watching: what do you think S-T-A-R stands for? Write your best guess, then check it against the video.",
+  task:"Research your chosen employer, then prepare STAR-method answers to likely interview questions.",
+  links:[],
+  fields:[
+    {id:"employer", label:"Employer research", hint:"What do they do/sell/offer? What values seem important to them?", type:"textarea"},
+    {id:"star1", label:"STAR — Tell me about a time you worked in a team (Situation / Task / Action / Result)", type:"textarea"},
+    {id:"star2", label:"STAR — Tell me about a time you solved a problem", type:"textarea"},
+    {id:"star3", label:"STAR — Why should we hire you?", type:"textarea"},
+    {id:"questions", label:"One open question and one closed question you'd ask the interviewer", type:"textarea"},
+  ]
+},
+{
+  id:"L10", theme:"Workplace Skills & Employability", num:10,
+  title:"My Employability Skills & Next Steps", duration:"60 minutes",
+  videoId:"YfMrGtVAO1w", videoTitle:"Juggling schoolwork and paid work — BTN High",
+  discuss:"What employability skills do you think are built by balancing school, sport, family and a part-time job?",
+  task:"Scan real job ads for your chosen career for in-demand skills, self-audit your employability skills, and set two SMART goals.",
+  links:[["SEEK","https://www.seek.com.au"]],
+  fields:[
+    {id:"skillwords", label:"Skill words that appeared across multiple job ads", type:"textarea"},
+    {id:"audit", label:"Self-audit (1–5) with evidence", hint:"Communication, teamwork, problem-solving, initiative, planning/organising, self-management, technology, willingness to learn.", type:"textarea"},
+    {id:"goal1", label:"SMART Goal 1 — a skill to build", type:"textarea"},
+    {id:"goal2", label:"SMART Goal 2 — a career/pathway step", type:"textarea"},
+    {id:"important", label:"The most important workplace right or skill you've learned this unit", type:"textarea"},
+    {id:"nextmonth", label:"One thing you will do in the next month to move closer to your career goals", type:"textarea"},
+  ]
+},
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let student = JSON.parse(localStorage.getItem("careerPassportStudent") || "null");
+let savedLessons = JSON.parse(localStorage.getItem("careerPassportSaved") || "[]");
+
+/* =========================================================
+   RENDER: sidebar nav
+   ========================================================= */
+function renderNav(){
+  const wrap = document.getElementById("navSections");
+  wrap.innerHTML = "";
+  const themes = [...new Set(LESSONS.map(l=>l.theme))];
+  themes.forEach(theme=>{
+    const label = document.createElement("div");
+    label.className = "theme-label";
+    label.textContent = theme;
+    wrap.appendChild(label);
+    const ul = document.createElement("ul");
+    ul.className = "lesson-list";
+    LESSONS.filter(l=>l.theme===theme).forEach(l=>{
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.className = "nav-link";
+      btn.dataset.target = l.id;
+      btn.innerHTML = `<span class="stamp ${savedLessons.includes(l.id)?'done':''}">${savedLessons.includes(l.id)?'✓':l.num}</span> ${l.title}`;
+      btn.addEventListener("click",()=>go(l.id));
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    wrap.appendChild(ul);
+  });
+}
+document.querySelector('.nav-link.home').addEventListener("click",()=>go("home"));
+
+function setActiveNav(id){
+  document.querySelectorAll(".nav-link").forEach(b=>{
+    b.classList.toggle("active", b.dataset.target===id || (id==="home" && b.classList.contains("home")));
+  });
+}
+
+/* =========================================================
+   RENDER: home page
+   ========================================================= */
+function renderHome(){
+  const main = document.getElementById("main");
+  const themes = [...new Set(LESSONS.map(l=>l.theme))];
+  main.innerHTML = `
+    <div class="hero">
+      <h2>Welcome back, ${student ? student.name.split(" ")[0] : "explorer"} 👋</h2>
+      <p>Work through the 10 lessons at your own pace. Each one starts with a short video, then some independent online research. Your answers save automatically when you click "Save my answers".</p>
+      <div class="progress-strip">
+        ${LESSONS.map(l=>`<div class="progress-dot ${savedLessons.includes(l.id)?'done':''}" title="${l.title}">${savedLessons.includes(l.id)?'✓':l.num}</div>`).join("")}
+      </div>
+    </div>
+    <div class="theme-cards">
+      ${themes.map(t=>{
+        const ls = LESSONS.filter(l=>l.theme===t);
+        return `<div class="theme-card">
+          <div class="eyebrow">Lessons ${ls[0].num}–${ls[ls.length-1].num}</div>
+          <h3>${t}</h3>
+          <p>${ls.map(l=>l.title).join(" • ")}</p>
+        </div>`;
+      }).join("")}
+    </div>
+    <footer class="note">Signed in as <strong>${student ? student.name+" ("+student.className+")" : "—"}</strong>. Your teacher can see your saved answers in the shared results spreadsheet.</footer>
+  `;
+  setActiveNav("home");
+}
+
+/* =========================================================
+   RENDER: lesson page
+   ========================================================= */
+function renderLesson(id){
+  const l = LESSONS.find(x=>x.id===id);
+  const main = document.getElementById("main");
+
+  const videoBlock = l.videoId
+    ? `<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${l.videoId}" title="${l.videoTitle}" allowfullscreen></iframe></div>`
+    : `<div class="no-video">🎬 ${l.videoTitle}<br><span style="color:var(--ink-soft);font-size:12.5px;">Teacher: preview and paste a current video link for this lesson before class.</span></div>`;
+
+  const linksBlock = l.links.length
+    ? `<div class="links-row">${l.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join("")}</div>`
+    : "";
+
+  const fieldsHtml = l.fields.map(f=>`
+    <div class="field">
+      <label for="${f.id}">${f.label}${f.hint ? `<span class="hint">${f.hint}</span>`:""}</label>
+      ${f.type==="textarea"
+        ? `<textarea id="${f.id}" data-label="${f.label.replace(/"/g,'&quot;')}"></textarea>`
+        : `<input type="text" id="${f.id}" data-label="${f.label.replace(/"/g,'&quot;')}" />`}
+    </div>
+  `).join("");
+
+  main.innerHTML = `
+    <div class="eyebrow-row">${l.theme} · Lesson ${l.num} of 10</div>
+    <h2 class="lesson-title">${l.title}</h2>
+    <div class="lesson-meta">⏱ ${l.duration}</div>
+
+    <div class="card">
+      <h4>Watch &amp; discuss</h4>
+      ${videoBlock}
+      <div class="discuss">Discuss: ${l.discuss}</div>
+    </div>
+
+    <div class="card">
+      <h4>Your task today</h4>
+      <p>${l.task}</p>
+      ${linksBlock}
+    </div>
+
+    <div class="card">
+      <h4>Worksheet</h4>
+      ${fieldsHtml}
+    </div>
+
+    <div class="save-bar">
+      <div>
+        <button class="btn" id="saveBtn">Save my answers</button>
+        <button class="btn secondary" id="loadBtn" style="margin-left:8px;">Load my saved answers</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  `;
+
+  document.getElementById("saveBtn").addEventListener("click", ()=>saveLesson(l));
+  document.getElementById("loadBtn").addEventListener("click", ()=>loadLesson(l));
+  setActiveNav(id);
+
+  // auto-load previous answers when opening a lesson
+  loadLesson(l, true);
+}
+
+/* =========================================================
+   ROUTER
+   ========================================================= */
+function go(id){
+  location.hash = id;
+}
+window.addEventListener("hashchange", route);
+function route(){
+  const id = location.hash.replace("#","") || "home";
+  if(id==="home") renderHome();
+  else if(LESSONS.some(l=>l.id===id)) renderLesson(id);
+  else renderHome();
+}
+
+/* =========================================================
+   SAVE / LOAD to Google Sheet backend
+   ========================================================= */
+function apiConfigured(){
+  return SHEET_API_URL && SHEET_API_URL.startsWith("http");
+}
+
+function saveLesson(l){
+  const statusEl = document.getElementById("statusMsg");
+  const fields = l.fields.map(f=>({
+    label: f.label,
+    value: document.getElementById(f.id).value
+  }));
+
+  if(!apiConfigured()){
+    statusEl.textContent = "Preview mode: connect a Google Sheet to save for real (see SETUP_INSTRUCTIONS.md).";
+    statusEl.className = "status-msg";
+    return;
+  }
+
+  statusEl.textContent = "Saving…";
+  statusEl.className = "status-msg";
+
+  const payload = {
+    studentName: student.name,
+    className: student.className,
+    lessonId: l.id,
+    lessonTitle: l.title,
+    fields
+  };
+
+  fetch(SHEET_API_URL, {
+    method: "POST",
+    body: JSON.stringify(payload) // sent as text/plain to avoid a CORS preflight
+  })
+  .then(r=>r.json())
+  .then(res=>{
+    if(res.status==="ok"){
+      statusEl.textContent = "Saved ✓";
+      statusEl.className = "status-msg ok";
+      if(!savedLessons.includes(l.id)){
+        savedLessons.push(l.id);
+        localStorage.setItem("careerPassportSaved", JSON.stringify(savedLessons));
+        renderNav();
+        setActiveNav(l.id);
+      }
+    } else {
+      statusEl.textContent = "Something went wrong: " + (res.message||"try again.");
+      statusEl.className = "status-msg err";
+    }
+  })
+  .catch(()=>{
+    statusEl.textContent = "Couldn't reach the server. Check your internet connection.";
+    statusEl.className = "status-msg err";
+  });
+}
+
+function loadLesson(l, silent){
+  const statusEl = document.getElementById("statusMsg");
+  if(!apiConfigured()){
+    if(!silent) { statusEl.textContent="Preview mode: no server connected yet."; statusEl.className="status-msg"; }
+    return;
+  }
+  const url = `${SHEET_API_URL}?studentName=${encodeURIComponent(student.name)}&className=${encodeURIComponent(student.className)}&lessonId=${l.id}`;
+  fetch(url).then(r=>r.json()).then(res=>{
+    if(res.status==="ok" && res.found){
+      l.fields.forEach(f=>{
+        const el = document.getElementById(f.id);
+        if(el && res.fields[f.label] !== undefined) el.value = res.fields[f.label];
+      });
+      if(!silent){ statusEl.textContent="Loaded your saved answers."; statusEl.className="status-msg ok"; }
+    } else if(!silent){
+      statusEl.textContent="No saved answers found for this lesson yet.";
+      statusEl.className="status-msg";
+    }
+  }).catch(()=>{
+    if(!silent){ statusEl.textContent="Couldn't reach the server."; statusEl.className="status-msg err"; }
+  });
+}
+
+/* =========================================================
+   STUDENT GATE
+   ========================================================= */
+function showGate(){ document.getElementById("gate").style.display="flex"; }
+function hideGate(){ document.getElementById("gate").style.display="none"; }
+
+document.getElementById("gateStart").addEventListener("click", ()=>{
+  const name = document.getElementById("gateName").value.trim();
+  const className = document.getElementById("gateClass").value.trim();
+  if(!name){ document.getElementById("gateName").focus(); return; }
+  student = { name, className };
+  localStorage.setItem("careerPassportStudent", JSON.stringify(student));
+  document.getElementById("studentDisplay").textContent = `${name}${className? " ("+className+")":""}`;
+  hideGate();
+  route();
+});
+
+document.getElementById("changeStudent").addEventListener("click", ()=>{
+  showGate();
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderNav();
+if(student){
+  document.getElementById("studentDisplay").textContent = `${student.name}${student.className? " ("+student.className+")":""}`;
+  hideGate();
+} else {
+  showGate();
+}
+route();
+</script>
+</body>
+</html>
